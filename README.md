@@ -101,5 +101,5 @@ flowchart TB
 ```
 ## 🧩 CMake Module Architecture
 
-![CMake Dependency Graph QEMU](docs/arch_qemu-f4.svg)
+![CMake Dependency Graph QEMU](docs/arch_stm32f4-release.svg)
 
