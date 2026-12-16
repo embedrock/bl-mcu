@@ -1,0 +1,58 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "default",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}"
+        },
+        {
+            "name": "qemu",
+            "hidden": false,
+            "inherits": "default",
+            "toolchainFile": "${sourceDir}/targets/qemu/cmake/gcc-arm-none-eabi.cmake",
+            "cacheVariables": {
+                "TARGET": "qemu",
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "stm32f4-default",
+            "hidden": true,
+            "inherits": "default",
+            "toolchainFile": "${sourceDir}/targets/stm32f4/cmake/gcc-arm-none-eabi.cmake",
+            "cacheVariables": {
+                "TARGET": "stm32f4"
+            }
+        },
+        {
+            "name": "stm32f4-debug",
+            "inherits": "stm32f4-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "stm32f4-release",
+            "inherits": "stm32f4-default",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "qemu",
+            "configurePreset": "qemu"
+        },
+        {
+            "name": "stm32f4-debug",
+            "configurePreset": "stm32f4-debug"
+        },
+        {
+            "name": "stm32f4-release",
+            "configurePreset": "stm32f4-release"
+        }
+    ]
+}

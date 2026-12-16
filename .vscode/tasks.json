@@ -1,0 +1,175 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+	"inputs": [
+		{
+            "id": "buildPreset",
+            "type": "pickString",
+            "description": "choose build configuration",
+            "options": [
+                "stm32f4-debug",
+                "stm32f4-release"
+            ],
+            "default": "stm32f4-debug"
+        },
+        {
+            "id": "targetDevice",
+            "type": "pickString",
+            "description": "choose microcontroller",
+            "options": [
+                "STM32F407VG",
+                "STM32F746NG"
+            ],
+            "default": "STM32F407VG"
+        },
+		{
+            "id": "targetSlot",
+            "type": "pickString",
+            "description": "Choose slot",
+            "options": [
+                "slot0",
+                "slot1"
+            ],
+            "default": "slot1"
+        },
+		{
+            "id": "appVersion",
+            "type": "pickString",
+            "description": "Choose version",
+            "options": [
+                "uart_v1",
+                "uart_v2"
+            ],
+            "default": "uart_v1"
+        }
+    ],
+    "tasks": [
+        {
+			"label": "Run qemu-arm",
+			"type": "shell",
+			"command": "qemu-system-arm",
+			"args": [
+				"-M", "netduinoplus2",
+				"-nographic", 
+				"-serial", "mon:stdio",
+                "-gdb", "tcp::1234", "-S",  
+				"-kernel", "${workspaceFolder}/build/qemu/${command:cmake.launchTargetFilename}",
+				"-device", "loader,file=/home/dev/samples/app_signed_qemu_v1.bin,addr=0x08040000,force-raw=on",
+				//"-device", "loader,file=/home/dev/samples/app_signed_qemu_v2.bin,addr=0x08080000,force-raw=on"
+			],
+			"isBackground": true,
+			"problemMatcher": {
+				"pattern": [ { "regexp": ".", "file": 1, "location": 2, "message": 3 } ],
+				"background": { "activeOnStart": true, "beginsPattern": "^.*", "endsPattern": "^$"
+				}
+			}
+		},
+//----------------- Remote work ------------------------------------------
+		{
+			"label": "🚀 Start J-Link Server remote",
+			"type": "shell",
+			"command": "ssh",
+			"args": [
+				"-t",
+				"-L", "${config:localRTT_port}:127.0.0.1:${config:remoteRTT_port}",
+				"${config:remoteUser}@${config:remoteHost}",
+				"JLinkGDBServerCLExe",
+				"-device", "${input:targetDevice}",
+				"-if", "SWD",
+				"-speed", "4000",
+				"-nosinglerun",
+				"-noLocalhostOnly",
+				"-rtttelnetport", "${config:remoteRTT_port}"
+			],
+			"problemMatcher": [],
+			"isBackground": true,
+			"presentation": { "reveal": "always", "panel": "dedicated", "showReuseMessage": false, "clear": true },
+			"detail": "Starts JLinkGDBServer on remote machine (to stop just close terminal)"
+			// to stop manually: pkill -f JLinkGDBServerCLExe
+		},
+		{
+			"label": "📡 Listen console rtt",
+			"type": "shell",
+			"command": "minicom",
+			"args": [
+				"-D",
+				"tcp:localhost:${config:localRTT_port}"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"isBackground": true,
+			"presentation": { "reveal": "always", "panel": "dedicated", "showReuseMessage": false, "clear": true },
+		},
+		{
+			"label": "📡 Listen console uart",
+			"type": "shell",
+			"command": "minicom",
+			"args": [
+				"-D",
+				"tcp:${config:remoteHost}:${config:localRTT_port}"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"isBackground": true,
+			"presentation": { "reveal": "always", "panel": "dedicated", "showReuseMessage": false, "clear": true },
+		},
+//------- flashing -----------------
+		{
+			"label": "⚡ Erase Remote",
+			"type": "shell",
+			"command": "sh",
+			"args": [
+				"-c",
+				"scp scripts/erase.jlink ${config:remoteUser}@${config:remoteHost}:/tmp/erase.jlink && ssh ${config:remoteUser}@${config:remoteHost} \"JLinkExe -device ${input:targetDevice} -if SWD -speed 4000 -NoGui 1 -CommandFile /tmp/erase.jlink\""
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "⚡ Reset Remote",
+			"type": "shell",
+			"command": "sh",
+			"args": [
+				"-c",
+				"scp scripts/reset.jlink ${config:remoteUser}@${config:remoteHost}:/tmp/reset.jlink && ssh ${config:remoteUser}@${config:remoteHost} \"JLinkExe -device ${input:targetDevice} -if SWD -speed 4000 -NoGui 1 -CommandFile /tmp/reset.jlink\""
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "⚡ Flash Remote",
+			"type": "shell",
+			"command": "sh",
+			"args": [
+				"-c",
+				"scp ${command:cmake.launchTargetPath} ${config:remoteUser}@${config:remoteHost}:/tmp/app.elf && scp scripts/flash.jlink ${config:remoteUser}@${config:remoteHost}:/tmp/flash.jlink && ssh ${config:remoteUser}@${config:remoteHost} \"JLinkExe -device ${input:targetDevice} -if SWD -speed 4000 -NoGui 1 -CommandFile /tmp/flash.jlink\""
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "⚡ Flash Slot Remote",
+			"type": "shell",
+			"command": "sh",
+			"args": [
+				"-c",
+				"scp samples/app_signed_${input:appVersion}.bin ${config:remoteUser}@${config:remoteHost}:/tmp/image.bin && scp scripts/flash_${input:targetSlot}.jlink ${config:remoteUser}@${config:remoteHost}:/tmp/flash.jlink && ssh ${config:remoteUser}@${config:remoteHost} \"JLinkExe -device ${input:targetDevice} -if SWD -speed 4000 -NoGui 1 -CommandFile /tmp/flash.jlink\""
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+    ]
+}

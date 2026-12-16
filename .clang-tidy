@@ -1,0 +1,24 @@
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  cppcoreguidelines-*,
+  misc-*,
+  performance-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -readability-magic-numbers,
+  -cert-err33-c
+  
+#  bugprone-reserved-identifier-*,
+#  cert-dcl37-c-*,
+#  cert-dcl51-cpp-*
+
+WarningsAsErrors: ''
+#HeaderFilterRegex: '.*/app/.*'
+
+ExtraArgs:
+  - '--target=arm-none-eabi'
+  - '-mcpu=cortex-m4'
+  - '-mthumb'
+  - '-isystem/usr/local/arm-none-eabi/include'

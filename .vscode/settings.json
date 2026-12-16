@@ -1,0 +1,26 @@
+{
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "clangd.arguments": [
+        "--query-driver=/usr/local/bin/arm-none-eabi-*",
+        "--background-index",
+        "--clang-tidy",
+        "--header-insertion=never"
+    ],
+
+    "remoteHost": "192.168.1.42",
+//    "remoteHost": "192.168.100.201",
+//    "remoteHost": "192.168.1.103",
+    "remoteUser": "evgeny",
+    "remoteGDB_port": 2331,
+    "remoteRTT_port": 19020,
+    "localRTT_port": 19021,
+
+    "search.exclude": {
+        "**/modules": true,
+    },
+    "files.exclude": {
+        "**/modules": false,
+        "**/.git": true,
+        "**/.DS_Store": true,
+    }
+}
