@@ -1,0 +1,9 @@
+[submodule "modules/mcuboot"]
+	path = modules/mcuboot
+	url = https://github.com/mcu-tools/mcuboot.git
+[submodule "modules/tinycrypt"]
+	path = modules/tinycrypt
+	url = https://github.com/intel/tinycrypt.git
+[submodule "modules/RTT"]
+	path = modules/RTT
+	url = https://github.com/SEGGERMicro/RTT.git
