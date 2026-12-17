@@ -2,7 +2,6 @@
 [![forthebadge](https://forthebadge.com/images/badges/powered-by-coffee.svg)](https://forthebadge.com)
 
 [![Build Status](https://github.com/embedrock/bl-mcu/actions/workflows/build-all.yml/badge.svg)](https://github.com/embedrock/bl-mcu/actions/workflows/build-all.yml)
-[![Tests Status](https://github.com/embedrock/bl-mcu/actions/workflows/tests.yml/badge.svg)](https://github.com/embedrock/bl-mcu/actions/workflows/tests.yml)
 [![Latest Release](https://img.shields.io/github/v/release/embedrock/bl-mcu?label=release)](https://github.com/embedrock/bl-mcu/releases)
 ![MCUboot](https://img.shields.io/badge/MCUboot-v1.7.2-blue)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](https://github.com/embedrock/bl-mcu/blob/main/LICENSE)
