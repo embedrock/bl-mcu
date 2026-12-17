@@ -21,12 +21,11 @@ This project incorporates configuration files and build scripts adapted from the
 ```bash
 git clone --recursive https://github.com/embedrock/bl-mcu.git
 cd bl-mcu
-git submodule update --init --recursive
 ```
 2. Build:
 ```bash
-cmake --preset=stm32f4
-cmake --build --preset=stm32f4
+cmake --preset=stm32f4-debug
+cmake --build --preset=stm32f4-debug
 ```
 4. Flash the device. You can use any preferred flashing method compatible with your hardware setup (J-Link, ST-Link).
 Target binary: build/stm32f4/bl-mcu.bin
@@ -101,5 +100,5 @@ flowchart TB
 ```
 ## 🧩 CMake Module Architecture
 
-![CMake Dependency Graph QEMU](docs/arch_stm32f4-release.svg)
+![CMake Dependency Graph for STM32F4](docs/arch_stm32f4-release.svg)
 
