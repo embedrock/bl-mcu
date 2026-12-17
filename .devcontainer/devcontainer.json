@@ -23,8 +23,8 @@
 			"settings": {
                 "python.testing.pytestEnabled": true,
                 "python.testing.pytestArgs": [
-                    "tests",
-                    "--fw-image=build/qemu-f4/bl-mcu.elf",
+                    "test/pytest",
+                    "--fw-image=build/qemu/bl-mcu.elf",
                     "-v"
                 ],
                 "python.testing.unittestEnabled": false,

@@ -53,7 +53,7 @@
 				"-M", "netduinoplus2",
 				"-nographic", 
 				"-serial", "mon:stdio",
-                "-gdb", "tcp::1234", "-S",  
+                //"-gdb", "tcp::1234", "-S",  
 				"-kernel", "${workspaceFolder}/build/qemu/${command:cmake.launchTargetFilename}",
 				"-device", "loader,file=/home/dev/samples/app_signed_qemu_v1.bin,addr=0x08040000,force-raw=on",
 				//"-device", "loader,file=/home/dev/samples/app_signed_qemu_v2.bin,addr=0x08080000,force-raw=on"
